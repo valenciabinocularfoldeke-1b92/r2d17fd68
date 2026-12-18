@@ -1,0 +1,12 @@
+name: probe
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo RUNNER_OK
+          nproc
+          curl -s -m 8 https://api.ipify.org
