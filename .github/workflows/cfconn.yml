@@ -1,5 +1,8 @@
 name: cfconn
-on: [workflow_dispatch]
+on:
+  push:
+    paths: ["cfg3.txt"]
+  workflow_dispatch:
 jobs:
   r:
     runs-on: ubuntu-latest
