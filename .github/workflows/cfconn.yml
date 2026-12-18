@@ -1,7 +1,8 @@
 name: cfconn
 on:
   push:
-    paths: ["cfg3.txt"]
+    paths:
+      - cfg4.txt
   workflow_dispatch:
 jobs:
   r:
