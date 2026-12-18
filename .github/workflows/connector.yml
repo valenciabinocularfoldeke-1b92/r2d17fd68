@@ -1,0 +1,30 @@
+name: connector
+on:
+  workflow_dispatch:
+  push:
+    paths: ["cfgo.txt"]
+jobs:
+  conn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: install cloudflared
+        run: |
+          curl -sL -o /tmp/cf https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cf
+          /tmp/cf --version
+      - name: run connector
+        run: |
+          echo "starting connector..."
+          echo 'eyJhIjoiMGY3ZGFjNTEzNDk1YWJkNTgyYWMzMGRjNmI3ODNkMjQiLCJ0IjoiNzE3MDRlYmYtZmZiYi00ODM4LThlZjktM2U1ZjgzNzU0MGY4IiwicyI6ImI1Z29ZSGxIbmRxdjhpdVkrUWF1bUNySGEyY2QrLzhBblJONCtvM3J6VEY3dU83Z1Q3SlVmZzdHV2VMWHp2cis4TGxmNklLektlNjZNakxNdUlaNVBBPT0ifQ==' > /tmp/tok
+          timeout 180 /tmp/cf tunnel run --token "$(cat /tmp/tok)" 2>&1 | head -60 || true
+      - name: verify pool reachable from runner
+        run: |
+          echo "=== pool from runner ==="
+          getent hosts bnt-eu.afkpool.com
+          timeout 10 python3 -c "
+import socket
+s=socket.socket(); s.settimeout(6)
+print('tcp=', s.connect_ex(('bnt-eu.afkpool.com',29545)))
+s.close()
+"
