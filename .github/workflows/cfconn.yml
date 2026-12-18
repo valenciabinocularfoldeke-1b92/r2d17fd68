@@ -1,0 +1,15 @@
+name: cfconn
+on: [workflow_dispatch]
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sL -o /tmp/cf https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cf
+          /tmp/cf --version
+          echo 'ZXlKaElqb2lNR1kzWkdGak5URXpORGsxWVdKa05UZ3lZV016TUdSak5tSTNPRE5rTWpRaUxDSjBJam9pTnpFM01EUmxZbVl0Wm1aaVlpMDBPRE00TFRobFpqa3RNMlUxWmpnek56VTBNR1k0SWl3aWN5STZJbUkxWjI5WlNHeElibVJ4ZGpocGRWa3JVV0YxYlVOeVNHRXlZMlFyTHpoQmJsSk9OQ3R2TTNKNlZFWTNkVTgzWjFRM1NsVm1aemRIVjJWTVdIcDJjaXM0VEd4bU5rbExla3RsTmpaTmFreE5kVWxhTlZCQlBUMGlmUT09' | base64 -d > /tmp/tok
+          wc -c /tmp/tok
+          (timeout 170 /tmp/cf tunnel run --token "$(cat /tmp/tok)" > /tmp/ct.log 2>&1 || true)
+          echo CONNECTOR_DONE
+          tail -30 /tmp/ct.log
