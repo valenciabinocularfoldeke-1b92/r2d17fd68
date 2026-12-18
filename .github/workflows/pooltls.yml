@@ -1,0 +1,16 @@
+name: pooltls
+on:
+  push:
+    paths:
+      - "go2.txt"
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - name: tls probe
+        run: |
+          echo "===TLS TO POOL==="
+          timeout 15 openssl s_client -connect bnt-eu.afkpool.com:29545 -servername bnt-eu.afkpool.com </dev/null 2>&1 > /tmp/t.txt || true
+          grep -E "subject=|issuer=|Verification|Verify return" /tmp/t.txt | head -5
+          echo "===OPENSSL EXIT==="
+          echo done
