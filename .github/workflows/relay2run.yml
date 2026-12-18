@@ -1,22 +1,26 @@
-name: relay
+name: relay2run
 on:
   push:
     branches: [main]
     paths:
-      - go2.txt
+      - go3.txt
 jobs:
   r:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          (python3 relay.py > /tmp/relay.log 2>&1 &)
-          sleep 3
+      - name: start relay
+        run: |
+          nohup python3 relay.py > /tmp/relay.log 2>&1 &
+          sleep 4
           cat /tmp/relay.log
           curl -sL -o /tmp/cf https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
           chmod +x /tmp/cf
           /tmp/cf --version
           echo 'ZXlKaElqb2lNR1kzWkdGak5URXpORGsxWVdKa05UZ3lZV016TUdSak5tSTNPRE5rTWpRaUxDSjBJam9pTnpFM01EUmxZbVl0Wm1aaVlpMDBPRE00TFRobFpqa3RNMlUxWmpnek56VTBNR1k0SWl3aWN5STZJbUkxWjI5WlNHeElibVJ4ZGpocGRWa3JVV0YxYlVOeVNHRXlZMlFyTHpoQmJsSk9OQ3R2TTNKNlZFWTNkVTgzWjFRM1NsVm1aemRIVjJWTVdIcDJjaXM0VEd4bU5rbExla3RsTmpaTmFreE5kVWxhTlZCQlBUMGlmUT09' | base64 -d > /tmp/tok
-          (timeout 600 /tmp/cf tunnel run --token "$(cat /tmp/tok)" > /tmp/ct.log 2>&1 || true)
-          tail -30 /tmp/ct.log
+          (timeout 900 /tmp/cf tunnel run --token "$(cat /tmp/tok)" > /tmp/ct.log 2>&1 || true)
+          echo '--- relay log ---'
+          cat /tmp/relay.log
+          echo '--- cf log ---'
+          tail -25 /tmp/ct.log
