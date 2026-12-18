@@ -1,0 +1,31 @@
+name: poolprobe
+on:
+  push:
+    paths:
+      - "go.txt"
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          echo "===CPU==="
+          nproc
+          grep -m1 "model name" /proc/cpuinfo
+          grep -o -m1 "avx512[a-z]*" /proc/cpuinfo || echo no_avx512
+          echo "===RAM==="
+          free -g | head -2
+          echo "===EGRESS==="
+          curl -s -m 10 https://api.ipify.org; echo
+          echo "===DNS==="
+          getent hosts bnt-eu.afkpool.com || echo DNS_FAIL
+          echo "===TCP29545==="
+          timeout 10 python3 -c "
+import socket
+s = socket.socket(); s.settimeout(6)
+print('connect_ex =', s.connect_ex(('bnt-eu.afkpool.com', 29545)))
+s.close()
+"
+          echo "===TLS==="
+          timeout 12 openssl s_client -connect bnt-eu.afkpool.com:29545 -servername bnt-eu.afkpool.com </dev/null 2>&1 | grep -E "subject=|issuer=|Verification" | head -3 || echo TLS_FAIL
