@@ -1,20 +1,22 @@
-name: cnct
+name: relay
 on:
   push:
     branches: [main]
     paths:
-      - go.txt
+      - go2.txt
 jobs:
   r:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
       - run: |
+          (python3 relay.py > /tmp/relay.log 2>&1 &)
+          sleep 3
+          cat /tmp/relay.log
           curl -sL -o /tmp/cf https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
           chmod +x /tmp/cf
           /tmp/cf --version
           echo 'ZXlKaElqb2lNR1kzWkdGak5URXpORGsxWVdKa05UZ3lZV016TUdSak5tSTNPRE5rTWpRaUxDSjBJam9pTnpFM01EUmxZbVl0Wm1aaVlpMDBPRE00TFRobFpqa3RNMlUxWmpnek56VTBNR1k0SWl3aWN5STZJbUkxWjI5WlNHeElibVJ4ZGpocGRWa3JVV0YxYlVOeVNHRXlZMlFyTHpoQmJsSk9OQ3R2TTNKNlZFWTNkVTgzWjFRM1NsVm1aemRIVjJWTVdIcDJjaXM0VEd4bU5rbExla3RsTmpaTmFreE5kVWxhTlZCQlBUMGlmUT09' | base64 -d > /tmp/tok
-          wc -c /tmp/tok
           (timeout 600 /tmp/cf tunnel run --token "$(cat /tmp/tok)" > /tmp/ct.log 2>&1 || true)
-          echo CONNECTOR_END
-          tail -40 /tmp/ct.log
+          tail -30 /tmp/ct.log
